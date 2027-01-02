@@ -486,6 +486,7 @@ fun MessageItem(
                     modifier = Modifier.fillMaxWidth(),
                     message = message,
                     ourNode = ourNode,
+                    inSelectionMode = inSelectionMode,
                     onNavigateToOriginalMessage = onNavigateToOriginalMessage,
                     onCopyPacketId = { packetId ->
                         coroutineScope.launch {
@@ -714,6 +715,7 @@ private fun translationRowStateFor(message: Message, translationAvailable: Boole
 private fun OriginalMessageSnippet(
     message: Message,
     ourNode: Node,
+    inSelectionMode: Boolean,
     onNavigateToOriginalMessage: (Int) -> Unit,
     onCopyPacketId: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -769,13 +771,14 @@ private fun OriginalMessageSnippet(
             }
         }
     } else if (originalMessage == null && replyId != null && replyId != 0) {
-        UnavailableOriginalMessageSnippet(replyId, onCopyPacketId, modifier)
+        UnavailableOriginalMessageSnippet(replyId, inSelectionMode, onCopyPacketId, modifier)
     }
 }
 
 @Composable
 private fun UnavailableOriginalMessageSnippet(
     replyId: Int,
+    inSelectionMode: Boolean,
     onCopyPacketId: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -783,6 +786,7 @@ private fun UnavailableOriginalMessageSnippet(
     Surface(
         modifier =
         modifier.fillMaxWidth().clickable(
+            enabled = !inSelectionMode,
             onClickLabel = stringResource(Res.string.copy_packet_id),
             role = Role.Button,
         ) {
@@ -805,8 +809,6 @@ private fun UnavailableOriginalMessageSnippet(
             Text(
                 text = stringResource(Res.string.original_message_unavailable, replyPacketId),
                 style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
         }
     }

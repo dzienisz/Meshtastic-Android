@@ -24,6 +24,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.longClick
@@ -110,6 +111,24 @@ class MessageItemTest {
             hasText("Original message unavailable · packet 4177481243") and hasClickAction() and copyPacketIdAction,
         )
             .assertIsDisplayed()
+    }
+
+    @Test
+    fun replyWithUnavailableOriginalMessageDoesNotCopyInSelectionMode() = runComposeUiTest {
+        val testNode = NodePreviewParameterProvider().minnieMouse
+        val message = directMessage(node = testNode, snr = null).copy(replyId = 0xF8FF4E1BL.toInt())
+
+        setContent {
+            MessageItem(
+                message = message,
+                node = testNode,
+                selected = false,
+                ourNode = testNode,
+                inSelectionMode = true,
+            )
+        }
+
+        onNodeWithText("Original message unavailable · packet 4177481243").assertIsNotEnabled()
     }
 
     @Test
