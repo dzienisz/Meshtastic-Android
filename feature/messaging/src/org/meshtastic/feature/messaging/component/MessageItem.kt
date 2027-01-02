@@ -69,6 +69,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -89,6 +90,7 @@ import org.meshtastic.core.resources.action_show_message_status
 import org.meshtastic.core.resources.action_view_original_message
 import org.meshtastic.core.resources.filter_message_label
 import org.meshtastic.core.resources.message_translated_label
+import org.meshtastic.core.resources.original_message_unavailable
 import org.meshtastic.core.resources.reply
 import org.meshtastic.core.resources.security_channel_key_message
 import org.meshtastic.core.resources.security_signed_verified
@@ -710,6 +712,7 @@ private fun OriginalMessageSnippet(
     modifier: Modifier = Modifier,
 ) {
     val originalMessage = message.originalMessage
+    val replyId = message.replyId
     if (originalMessage != null && originalMessage.packetId != 0) {
         val originalMessageNode = if (originalMessage.fromLocal) ourNode else originalMessage.node
         // Same node-tinted treatment as the bubble (keeps onSurface text AA), but at the emphasized tint so the quoted
@@ -757,6 +760,36 @@ private fun OriginalMessageSnippet(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+        }
+    } else if (originalMessage == null && replyId != null && replyId != 0) {
+        UnavailableOriginalMessageSnippet(replyId, modifier)
+    }
+}
+
+@Composable
+private fun UnavailableOriginalMessageSnippet(replyId: Int, modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        shape = RectangleShape,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Icon(
+                MeshtasticIcons.FormatQuote,
+                contentDescription = stringResource(Res.string.reply),
+                modifier = Modifier.size(16.dp),
+            )
+            Text(
+                text = stringResource(Res.string.original_message_unavailable, replyId.toUInt().toString()),
+                style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

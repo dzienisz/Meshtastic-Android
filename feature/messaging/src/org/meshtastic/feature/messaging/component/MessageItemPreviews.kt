@@ -604,6 +604,14 @@ private fun MessageItemPreview() {
             originalMessage = received,
             viaMqtt = true,
         )
+    val replyWithoutOriginalMessage =
+        received.copy(
+            text = "This is a reply to a message that is no longer available.",
+            time = "10:15",
+            uuid = 3L,
+            packetId = 4546,
+            replyId = 4242,
+        )
     val translatedMessage =
         Message(
             text = "Hola, ¿cómo estás?",
@@ -683,6 +691,21 @@ private fun MessageItemPreview() {
             MessageItem(
                 message = receivedWithOriginalMessage,
                 node = receivedWithOriginalMessage.node,
+                selected = false,
+                ourNode = sent.node,
+                onReply = {},
+                sendReaction = {},
+                onShowReactions = {},
+                onClick = {},
+                onLongClick = {},
+                onDoubleClick = {},
+                onClickChip = {},
+                onNavigateToOriginalMessage = {},
+            )
+
+            MessageItem(
+                message = replyWithoutOriginalMessage,
+                node = replyWithoutOriginalMessage.node,
                 selected = false,
                 ourNode = sent.node,
                 onReply = {},

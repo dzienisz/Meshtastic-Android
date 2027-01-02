@@ -86,6 +86,23 @@ class MessageItemTest {
     }
 
     @Test
+    fun replyWithUnavailableOriginalMessageShowsUnsignedPacketId() = runComposeUiTest {
+        val testNode = NodePreviewParameterProvider().minnieMouse
+        val message = directMessage(node = testNode, snr = null).copy(replyId = 0xF8FF4E1BL.toInt())
+
+        setContent {
+            MessageItem(
+                message = message,
+                node = testNode,
+                selected = false,
+                ourNode = testNode,
+            )
+        }
+
+        onNodeWithText("Original message unavailable · packet 4177481243", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
     fun directMessageWithoutSnrDoesNotFabricateAZeroReading() = runComposeUiTest {
         // Before DataPacket/Message.snr became nullable, an absent SNR narrowed to 0f on the way through the mapper
         // and this row rendered "SNR 0.00 dB" — a measurement the radio never took.

@@ -1918,6 +1918,7 @@
     <string name="open_wifi_settings">Open Wi-Fi settings</string>
     <string name="options">Options</string>
     <string name="orient_north">Orient north</string>
+    <string name="original_message_unavailable">Original message unavailable · packet %1$s</string>
     <string name="orp">ORP</string>
     <string name="overflow_menu">Overflow menu</string>
     <!-- PACKET -->
