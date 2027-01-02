@@ -88,6 +88,7 @@ import org.meshtastic.core.resources.action_react_with_emoji
 import org.meshtastic.core.resources.action_select_message
 import org.meshtastic.core.resources.action_show_message_status
 import org.meshtastic.core.resources.action_view_original_message
+import org.meshtastic.core.resources.copy_packet_id
 import org.meshtastic.core.resources.filter_message_label
 import org.meshtastic.core.resources.message_translated_label
 import org.meshtastic.core.resources.original_message_unavailable
@@ -486,6 +487,11 @@ fun MessageItem(
                     message = message,
                     ourNode = ourNode,
                     onNavigateToOriginalMessage = onNavigateToOriginalMessage,
+                    onCopyPacketId = { packetId ->
+                        coroutineScope.launch {
+                            clipboardManager.setClipEntry(createClipEntry(packetId, "message"))
+                        }
+                    },
                 )
 
                 Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
@@ -709,6 +715,7 @@ private fun OriginalMessageSnippet(
     message: Message,
     ourNode: Node,
     onNavigateToOriginalMessage: (Int) -> Unit,
+    onCopyPacketId: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val originalMessage = message.originalMessage
@@ -762,14 +769,25 @@ private fun OriginalMessageSnippet(
             }
         }
     } else if (originalMessage == null && replyId != null && replyId != 0) {
-        UnavailableOriginalMessageSnippet(replyId, modifier)
+        UnavailableOriginalMessageSnippet(replyId, onCopyPacketId, modifier)
     }
 }
 
 @Composable
-private fun UnavailableOriginalMessageSnippet(replyId: Int, modifier: Modifier = Modifier) {
+private fun UnavailableOriginalMessageSnippet(
+    replyId: Int,
+    onCopyPacketId: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val replyPacketId = replyId.toUInt().toString()
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier =
+        modifier.fillMaxWidth().clickable(
+            onClickLabel = stringResource(Res.string.copy_packet_id),
+            role = Role.Button,
+        ) {
+            onCopyPacketId(replyPacketId)
+        },
         contentColor = MaterialTheme.colorScheme.onSurface,
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
         shape = RectangleShape,
@@ -785,7 +803,7 @@ private fun UnavailableOriginalMessageSnippet(replyId: Int, modifier: Modifier =
                 modifier = Modifier.size(16.dp),
             )
             Text(
-                text = stringResource(Res.string.original_message_unavailable, replyId.toUInt().toString()),
+                text = stringResource(Res.string.original_message_unavailable, replyPacketId),
                 style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

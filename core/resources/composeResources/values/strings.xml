@@ -416,6 +416,7 @@
     <string name="conversations">Conversations</string>
     <string name="copied_to_clipboard">Copied to clipboard</string>
     <string name="copy">Copy</string>
+    <string name="copy_packet_id">Copy packet ID</string>
     <string name="copyright_notice">Meshtastic® Copyright Meshtastic LLC</string>
     <string name="create_your_own_networks">Create Your Own Networks</string>
     <string name="critical_alert">Critical Alert!</string>

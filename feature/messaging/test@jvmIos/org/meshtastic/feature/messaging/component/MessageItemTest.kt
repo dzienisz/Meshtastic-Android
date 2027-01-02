@@ -18,11 +18,14 @@ package org.meshtastic.feature.messaging.component
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -99,7 +102,14 @@ class MessageItemTest {
             )
         }
 
-        onNodeWithText("Original message unavailable · packet 4177481243", useUnmergedTree = true).assertIsDisplayed()
+        val copyPacketIdAction =
+            SemanticsMatcher("click labeled Copy packet ID") {
+                it.config.getOrElseNullable(SemanticsActions.OnClick) { null }?.label == "Copy packet ID"
+            }
+        onNode(
+            hasText("Original message unavailable · packet 4177481243") and hasClickAction() and copyPacketIdAction,
+        )
+            .assertIsDisplayed()
     }
 
     @Test
